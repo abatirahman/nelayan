@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,6 +16,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+
+        $middleware->alias([
+            'role' => CheckRole::class,
+        ]);
+
+        // Otorisasi role dievaluasi sebelum route-model binding agar user tanpa
+        // wewenang selalu mendapat 403 (bukan 404) dan tidak memicu query model.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: CheckRole::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

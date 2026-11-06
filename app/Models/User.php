@@ -13,6 +13,10 @@ class User extends Authenticatable
     /**
      * The attributes that are mass assignable.
      *
+     * 'role' sengaja TIDAK dimasukkan untuk mencegah mass-assignment
+     * privilege escalation. Role hanya boleh di-assign secara eksplisit
+     * (mis. $user->role = ...) di UserController yang dibatasi untuk admin.
+     *
      * @var array<int, string>
      */
     protected $fillable = [
@@ -20,7 +24,6 @@ class User extends Authenticatable
         'username',
         'email',
         'password',
-        'role',
     ];
 
     /**

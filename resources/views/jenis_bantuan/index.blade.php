@@ -34,11 +34,13 @@
                 @endif
             </form>
 
+            @if(Auth::user()->isAdmin())
             <button onclick="document.getElementById('modal-tambah-bantuan').classList.remove('hidden')" 
                     class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-600 to-ocean-800 hover:from-sky-700 hover:to-ocean-900 text-white font-extrabold text-sm shadow-md transition-all active:scale-[0.98] whitespace-nowrap">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                 <span>Tambah Jenis Bantuan</span>
             </button>
+            @endif
         </div>
     </div>
 
@@ -81,7 +83,9 @@
                         <th class="py-5 px-7">NAMA BANTUAN</th>
                         <th class="py-5 px-7 text-center">SATUAN</th>
                         <th class="py-5 px-7">KETERANGAN</th>
+                        @if(Auth::user()->isAdmin())
                         <th class="py-5 px-7 text-center">AKSI</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-base">
@@ -101,6 +105,7 @@
                             <td class="py-6 px-7 font-semibold text-slate-700 text-base sm:text-lg">
                                 {{ $jb->keterangan ?? '-' }}
                             </td>
+                            @if(Auth::user()->isAdmin())
                             <td class="py-6 px-7 text-center">
                                 <div class="inline-flex items-center gap-2.5">
                                     <button onclick="editBantuan({{ json_encode($jb) }})" class="px-4 py-2.5 rounded-xl border-2 border-slate-300 text-slate-800 hover:bg-slate-100 text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 transition-colors">
@@ -117,10 +122,11 @@
                                     </form>
                                 </div>
                             </td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-16 text-center">
+                            <td colspan="{{ Auth::user()->isAdmin() ? 5 : 4 }}" class="py-16 text-center">
                                 <div class="max-w-md mx-auto space-y-3">
                                     <div class="w-16 h-16 mx-auto rounded-3xl bg-slate-100 text-slate-400 flex items-center justify-center border border-slate-200 shadow-inner">
                                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -150,6 +156,7 @@
 
 </div>
 
+@if(Auth::user()->isAdmin())
 <!-- Modal Tambah Jenis Bantuan -->
 <div id="modal-tambah-bantuan" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-8 w-full max-w-lg shadow-2xl space-y-6">
@@ -249,4 +256,5 @@
     @endif
 </script>
 @endpush
+@endif
 @endsection

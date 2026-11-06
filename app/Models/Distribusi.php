@@ -26,6 +26,8 @@ class Distribusi extends Model
     protected $casts = [
         'tanggal' => 'date',
         'kelengkapan' => 'array',
+        'jumlah' => 'integer',
+        'tahun' => 'integer',
     ];
 
     public function kelompok(): BelongsTo

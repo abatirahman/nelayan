@@ -22,11 +22,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('kelompok', KelompokController::class)->except(['show']);
-    Route::resource('desa', DesaController::class)->except(['show', 'create', 'edit']);
-    Route::resource('jenis-bantuan', JenisBantuanController::class)->except(['show', 'create', 'edit']);
 
+    // Master data: semua user terautentikasi dapat membaca
+    Route::resource('desa', DesaController::class)->only(['index']);
+    Route::resource('jenis-bantuan', JenisBantuanController::class)->only(['index']);
+
+    // Distribusi: staf operasional dapat mencatat & membaca
     Route::get('/distribusi/export/excel', [DistribusiController::class, 'exportExcel'])->name('distribusi.export');
-    Route::resource('distribusi', DistribusiController::class)->except(['show']);
+    Route::resource('distribusi', DistribusiController::class)->except(['show', 'destroy']);
 
-    Route::resource('user', UserController::class)->except(['show']);
+    // Aksi sensitif: hanya admin
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('desa', DesaController::class)->only(['store', 'update', 'destroy']);
+        Route::resource('jenis-bantuan', JenisBantuanController::class)->only(['store', 'update', 'destroy']);
+        Route::resource('distribusi', DistribusiController::class)->only(['destroy']);
+
+        Route::resource('user', UserController::class)->except(['show']);
+    });
 });

@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
+    /**
+     * Defense-in-Depth: rute user sudah dilindungi middleware `role:admin`,
+     * namun pengecekan ini sengaja dipertahankan agar controller tetap aman
+     * bila suatu saat dipanggil dari rute yang lupa diberi middleware.
+     */
     private function ensureAdmin(): void
     {
         if (Auth::user()?->role !== 'admin') {
@@ -46,7 +51,10 @@ class UserController extends Controller
 
         $validated['password'] = Hash::make($validated['password']);
 
-        User::create($validated);
+        // 'role' tidak mass-assignable: assign secara eksplisit.
+        $user = new User(collect($validated)->except('role')->all());
+        $user->role = $validated['role'];
+        $user->save();
 
         return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan.');
     }
@@ -76,7 +84,10 @@ class UserController extends Controller
             unset($validated['password']);
         }
 
-        $user->update($validated);
+        $user->fill(collect($validated)->except('role')->all());
+        // 'role' tidak mass-assignable: assign secara eksplisit.
+        $user->role = $validated['role'];
+        $user->save();
 
         return redirect()->route('user.index')->with('success', 'Data user berhasil diperbarui.');
     }
