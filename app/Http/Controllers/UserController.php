@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -56,6 +57,14 @@ class UserController extends Controller
         $user->role = $validated['role'];
         $user->save();
 
+        // Audit Trail: Catat penambahan user baru
+        AuditLogger::log('CREATE', 'User', $user->id, [], [
+            'name' => $user->name,
+            'username' => $user->username,
+            'email' => $user->email,
+            'role' => $user->role,
+        ]);
+
         return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan.');
     }
 
@@ -89,6 +98,15 @@ class UserController extends Controller
         $user->role = $validated['role'];
         $user->save();
 
+        // Audit Trail: Deteksi kolom yang berubah
+        $changes = $user->getChanges();
+        unset($changes['updated_at'], $changes['password'], $changes['remember_token']);
+
+        if (! empty($changes)) {
+            $old = array_intersect_key($user->getOriginal(), $changes);
+            AuditLogger::log('UPDATE', 'User', $user->id, $old, $changes);
+        }
+
         return redirect()->route('user.index')->with('success', 'Data user berhasil diperbarui.');
     }
 
@@ -104,7 +122,18 @@ class UserController extends Controller
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
 
+        // Audit Trail: Buat snapshot sebelum entitas dihapus
+        $userData = [
+            'name' => $user->name,
+            'username' => $user->username,
+            'email' => $user->email,
+            'role' => $user->role,
+        ];
+        $userId = $user->id;
+
         $user->delete();
+
+        AuditLogger::log('DELETE', 'User', $userId, $userData, []);
 
         return redirect()->route('user.index')->with('success', 'User petugas berhasil dihapus.');
     }

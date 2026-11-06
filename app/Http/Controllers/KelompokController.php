@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Desa;
 use App\Models\Kelompok;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 
 class KelompokController extends Controller
@@ -58,7 +59,18 @@ class KelompokController extends Controller
             'alamat' => 'nullable|string',
         ]);
 
-        Kelompok::create($validated);
+        $kelompok = Kelompok::create($validated);
+
+        // Audit Trail: Catat penambahan kelompok nelayan baru
+        AuditLogger::log('CREATE', 'Kelompok', $kelompok->id, [], [
+            'no_register' => $kelompok->no_register,
+            'nama_kelompok' => $kelompok->nama_kelompok,
+            'jenis_kelompok' => $kelompok->jenis_kelompok,
+            'status' => $kelompok->status,
+            'desa_id' => $kelompok->desa_id,
+            'no_hp' => $kelompok->no_hp,
+            'alamat' => $kelompok->alamat,
+        ]);
 
         return redirect()->route('kelompok.index')->with('success', 'Data Kelompok Perikanan berhasil ditambahkan.');
     }
@@ -82,7 +94,17 @@ class KelompokController extends Controller
             'alamat' => 'nullable|string',
         ]);
 
-        $kelompok->update($validated);
+        $kelompok->fill($validated);
+        $kelompok->save();
+
+        // Audit Trail: Catat pembaruan data kelompok jika ada perubahan
+        $changes = $kelompok->getChanges();
+        unset($changes['updated_at']);
+
+        if (! empty($changes)) {
+            $old = array_intersect_key($kelompok->getOriginal(), $changes);
+            AuditLogger::log('UPDATE', 'Kelompok', $kelompok->id, $old, $changes);
+        }
 
         return redirect()->route('kelompok.index')->with('success', 'Data Kelompok Perikanan berhasil diperbarui.');
     }
@@ -93,7 +115,21 @@ class KelompokController extends Controller
             return back()->with('error', 'Data tidak dapat dihapus karena masih digunakan pada data distribusi bantuan.');
         }
 
+        // Audit Trail: Snapshot data sebelum dihapus
+        $kelompokData = [
+            'no_register' => $kelompok->no_register,
+            'nama_kelompok' => $kelompok->nama_kelompok,
+            'jenis_kelompok' => $kelompok->jenis_kelompok,
+            'status' => $kelompok->status,
+            'desa_id' => $kelompok->desa_id,
+            'no_hp' => $kelompok->no_hp,
+            'alamat' => $kelompok->alamat,
+        ];
+        $kelompokId = $kelompok->id;
+
         $kelompok->delete();
+
+        AuditLogger::log('DELETE', 'Kelompok', $kelompokId, $kelompokData, []);
 
         return redirect()->route('kelompok.index')->with('success', 'Data Kelompok Perikanan berhasil dihapus.');
     }
