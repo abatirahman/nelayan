@@ -73,6 +73,14 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Audit trail mutasi data (akuntabilitas), dipisah dari log aplikasi.
+        'audit' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/audit.log'),
+            'level' => 'info',
+            'days' => 90,
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),

@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Distribusi;
 use App\Models\JenisBantuan;
 use App\Models\Kelompok;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -89,9 +91,11 @@ class DistribusiController extends Controller
             $validated['kelengkapan'] = ! empty($kelengkapan) ? $kelengkapan : null;
         }
 
-        DB::transaction(function () use ($validated) {
-            Distribusi::create($validated);
+        $distribusi = DB::transaction(function () use ($validated) {
+            return Distribusi::create($validated);
         });
+
+        AuditLogger::log('CREATE', 'Distribusi', $distribusi->getKey(), [], $distribusi->toArray());
 
         return redirect()->route('distribusi.index')->with('success', 'Catatan Distribusi Bantuan berhasil ditambahkan.');
     }
@@ -143,16 +147,35 @@ class DistribusiController extends Controller
             $validated['kelengkapan'] = null;
         }
 
+        $before = $distribusi->toArray();
+
         DB::transaction(function () use ($distribusi, $validated) {
             $distribusi->update($validated);
         });
+
+        // Hanya kolom yang benar-benar berubah (tanpa timestamp otomatis).
+        $changedKeys = array_keys(Arr::except($distribusi->getChanges(), ['updated_at']));
+
+        if ($changedKeys !== []) {
+            AuditLogger::log(
+                'UPDATE',
+                'Distribusi',
+                $distribusi->getKey(),
+                Arr::only($before, $changedKeys),
+                Arr::only($distribusi->toArray(), $changedKeys),
+            );
+        }
 
         return redirect()->route('distribusi.index')->with('success', 'Data Distribusi Bantuan berhasil diperbarui.');
     }
 
     public function destroy(Distribusi $distribusi)
     {
+        $snapshot = $distribusi->toArray();
+
         $distribusi->delete();
+
+        AuditLogger::log('DELETE', 'Distribusi', $distribusi->getKey(), $snapshot, []);
 
         return redirect()->route('distribusi.index')->with('success', 'Data Distribusi Bantuan berhasil dihapus.');
     }
