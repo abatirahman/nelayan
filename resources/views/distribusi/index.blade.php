@@ -130,13 +130,26 @@
                                     {{ $dist->jenisBantuan->nama_bantuan ?? '-' }}
                                 </span>
                                 @if(!empty($dist->kelengkapan) && is_array($dist->kelengkapan))
-                                    <div class="flex flex-wrap gap-1.5 mt-2">
-                                        @foreach($dist->kelengkapan as $item)
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-200/90 shadow-2xs" title="Kelengkapan/Spesifikasi">
+                                    @php
+                                        $kelengkapanAll = array_values($dist->kelengkapan);
+                                        $kelengkapanVisible = array_slice($kelengkapanAll, 0, 2);
+                                        $kelengkapanHidden = count($kelengkapanAll) - count($kelengkapanVisible);
+                                    @endphp
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                        @foreach($kelengkapanVisible as $item)
+                                            <span class="inline-flex items-center gap-1 max-w-[11rem] px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-200/90 shadow-2xs" title="{{ $item }}">
                                                 <svg class="w-3 h-3 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                                                <span>{{ $item }}</span>
+                                                <span class="truncate">{{ $item }}</span>
                                             </span>
                                         @endforeach
+                                        @if($kelengkapanHidden > 0)
+                                            <button type="button"
+                                                    class="btn-kelengkapan-more inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-white hover:bg-slate-700 transition-colors cursor-pointer"
+                                                    data-title="{{ $dist->kelompok->nama_kelompok ?? 'Kelompok' }} — {{ $dist->jenisBantuan->nama_bantuan ?? '' }}"
+                                                    data-items="{{ json_encode($kelengkapanAll) }}">
+                                                +{{ $kelengkapanHidden }} lainnya
+                                            </button>
+                                        @endif
                                     </div>
                                 @endif
                             </td>
@@ -205,5 +218,42 @@
     </div>
 
 </div>
+
+<!-- Modal: Daftar lengkap kelengkapan -->
+<dialog id="kelengkapanModal" class="m-auto w-[92%] max-w-md rounded-3xl p-0 shadow-2xl backdrop:bg-slate-900/50 backdrop:backdrop-blur-sm">
+    <div class="flex items-start justify-between gap-4 px-6 py-5 border-b border-slate-100">
+        <div>
+            <p class="text-xs font-black text-slate-400 uppercase tracking-widest">Kelengkapan / Spesifikasi</p>
+            <h3 id="kelengkapanModalTitle" class="text-base font-black text-slate-900 uppercase leading-snug mt-1"></h3>
+        </div>
+        <button type="button" id="kelengkapanModalClose" class="text-slate-400 hover:text-slate-700 text-2xl leading-none" aria-label="Tutup">&times;</button>
+    </div>
+    <ul id="kelengkapanModalList" class="px-6 py-5 max-h-[60vh] overflow-y-auto flex flex-wrap gap-2"></ul>
+</dialog>
+
+<script>
+    (function () {
+        const modal = document.getElementById('kelengkapanModal');
+        const title = document.getElementById('kelengkapanModalTitle');
+        const list = document.getElementById('kelengkapanModalList');
+
+        document.querySelectorAll('.btn-kelengkapan-more').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                title.textContent = btn.dataset.title;
+                list.innerHTML = '';
+                JSON.parse(btn.dataset.items).forEach(function (item) {
+                    const li = document.createElement('li');
+                    li.className = 'px-3 py-1.5 rounded-lg text-sm font-extrabold bg-amber-50 text-amber-800 border border-amber-200/90';
+                    li.textContent = item;
+                    list.appendChild(li);
+                });
+                modal.showModal();
+            });
+        });
+
+        document.getElementById('kelengkapanModalClose').addEventListener('click', function () { modal.close(); });
+        modal.addEventListener('click', function (e) { if (e.target === modal) modal.close(); });
+    })();
+</script>
 @endsection
 
