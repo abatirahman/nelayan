@@ -7,29 +7,35 @@ use Illuminate\Support\Facades\Http;
 
 class AskGemini extends Command
 {
-    protected $signature = 'gemini:ask {prompt : Pertanyaan atau instruksi untuk Gemini}';
+    protected $signature = 'gemini:ask {prompt : Pertanyaan atau instruksi} {--agent : Sertakan aturan agent_rules.md}';
 
-    protected $description = 'Tanya atau minta bantuan analisis kode langsung ke Gemini via API';
+public function handle()
+{
+    $apiKey = env('GEMINI_API_KEY');
+    if (! $apiKey) {
+        $this->error('GEMINI_API_KEY belum dikonfigurasi di file .env');
+        return Command::FAILURE;
+    }
 
-    public function handle()
-    {
-        $apiKey = env('GEMINI_API_KEY');
+    $prompt = $this->argument('prompt');
 
-        if (! $apiKey) {
-            $this->error('GEMINI_API_KEY belum dikonfigurasi di file .env');
-
-            return Command::FAILURE;
+    // Jika memakai flag --agent, gabungkan aturan agent_rules.md ke dalam prompt
+    if ($this->option('agent')) {
+        $rulesPath = base_path('.gemini/agent_rules.md');
+        if (file_exists($rulesPath)) {
+            $rules = file_get_contents($rulesPath);
+            $prompt = "Berikut adalah panduan dan aturan agen:\n{$rules}\n\nTugas:\n{$prompt}";
+            $this->info("Memuat aturan dari .gemini/agent_rules.md...");
         }
+    }
 
-        $prompt = $this->argument('prompt');
+    $models = [
+        'gemini-flash-latest',
+        'gemini-flash-lite-latest',
+        'gemini-pro-latest',
+    ];
 
-        // Daftar model prioritas jika salah satu overload (503) atau 404
-        $models = [
-            'gemini-flash-latest',
-            'gemini-flash-lite-latest',
-            'gemini-pro-latest',
-            'gemini-3-flash-preview',
-        ];
+    // ... sisa logika pemanggilan API tetap sama
 
         $response = null;
         $successModel = null;

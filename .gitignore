@@ -28,4 +28,5 @@ Thumbs.db
 *.sql
 .agents/
 .gemini/
-.ecc/
+.ecc/*.bak
+.*.bak
