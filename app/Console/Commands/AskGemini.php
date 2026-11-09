@@ -43,7 +43,7 @@ public function handle()
         foreach ($models as $model) {
             $this->info("Mencoba menghubungi model [{$model}]...");
 
-            $res = Http::timeout(45)->withHeaders([
+            $res = Http::timeout(120)->withHeaders([
                 'Content-Type' => 'application/json',
             ])->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}", [
                 'contents' => [
