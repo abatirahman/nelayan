@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DesaController;
@@ -38,5 +39,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('distribusi', DistribusiController::class)->only(['destroy']);
 
         Route::resource('user', UserController::class)->except(['show']);
+
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     });
 });

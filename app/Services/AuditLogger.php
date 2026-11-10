@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AuditLog;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
@@ -78,6 +79,35 @@ class AuditLogger
             // sudah ter-commit, tetapi harus tetap terlihat di log aplikasi utama.
             report($e);
         }
+
+        try {
+            AuditLog::create([
+                'user_id' => $payload['user_id'],
+                'username' => $payload['username'],
+                'role' => $payload['role'],
+                'action' => $action,
+                'entity' => $entity,
+                'entity_id' => (string) $entityId,
+                'description' => self::describe($action, $entity, $entityId),
+                'old_values' => $payload['changes']['old'],
+                'new_values' => $payload['changes']['new'],
+                'ip_address' => $payload['ip_address'],
+                'user_agent' => $payload['user_agent'],
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    private static function describe(string $action, string $entity, int|string $entityId): string
+    {
+        $verb = match ($action) {
+            'CREATE' => 'Menambahkan',
+            'UPDATE' => 'Mengubah',
+            'DELETE' => 'Menghapus',
+        };
+
+        return "{$verb} data {$entity} #{$entityId}";
     }
 
     /**

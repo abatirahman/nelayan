@@ -297,6 +297,14 @@
                         </svg>
                         <span>Kelola User</span>
                     </a>
+
+                    <a href="{{ route('audit-logs.index') }}"
+                       class="flex items-center gap-4 px-4 py-3.5 md:py-4 rounded-2xl font-extrabold text-base transition-all duration-200 group {{ request()->routeIs('audit-logs.*') ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-lg shadow-sky-600/30 ring-1 ring-white/20' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+                        <svg class="w-6 h-6 flex-shrink-0 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                        <span>Riwayat Aktivitas</span>
+                    </a>
                 </div>
                 @endif
             </nav>
