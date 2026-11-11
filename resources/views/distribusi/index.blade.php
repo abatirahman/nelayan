@@ -81,7 +81,7 @@
         <div class="px-7 py-5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
             <span class="text-sm font-extrabold text-slate-700 uppercase tracking-wider">Menampilkan {{ $distribusis->total() }} data distribusi</span>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto custom-scrollbar">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-100/90 border-b border-slate-200 text-xs sm:text-sm font-black text-slate-600 uppercase tracking-wider">
@@ -203,11 +203,15 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="8" class="py-14 text-center text-slate-400 text-base font-semibold">
-                                Belum ada riwayat distribusi bantuan perikanan.
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="8" class="py-14">
+                            @if(collect(request()->except('page'))->filter()->isNotEmpty())
+                                <x-empty-state icon="search" title="Tidak ada hasil yang cocok" message="Coba ubah kata kunci atau bersihkan filter pencarian." :reset-url="route('distribusi.index')" />
+                            @else
+                                <x-empty-state icon="clipboard" title="Belum ada riwayat distribusi bantuan" message="Data akan tampil di sini setelah ditambahkan." action-url="{{ route('distribusi.create') }}" action-label="Catat Distribusi" />
+                            @endif
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>

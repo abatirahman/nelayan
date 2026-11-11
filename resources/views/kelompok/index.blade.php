@@ -73,7 +73,7 @@
         <div class="px-7 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
             <span class="text-sm font-extrabold text-slate-700 uppercase tracking-wider">Menampilkan {{ $kelompoks->total() }} kelompok terdaftar</span>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto custom-scrollbar">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-100/90 border-b border-slate-200 text-xs sm:text-sm font-black text-slate-600 uppercase tracking-wider">
@@ -155,6 +155,7 @@
                                         <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         <span>Edit</span>
                                     </a>
+                                    @if(Auth::user()->isAdmin())
                                     <form action="{{ route('kelompok.destroy', $kelompok->id) }}" method="POST" class="form-delete" data-confirm-title="Hapus Data Kelompok?" data-confirm-text="Apakah Anda yakin ingin menghapus kelompok {{ $kelompok->nama_kelompok }}?">
                                         @csrf
                                         @method('DELETE')
@@ -163,15 +164,20 @@
                                             <span>Hapus</span>
                                         </button>
                                     </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="7" class="py-14 text-center text-slate-400 text-base font-semibold">
-                                Tidak ada data kelompok perikanan yang ditemukan.
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="7" class="py-14">
+                            @if(collect(request()->except('page'))->filter()->isNotEmpty())
+                                <x-empty-state icon="search" title="Tidak ada hasil yang cocok" message="Coba ubah kata kunci atau bersihkan filter pencarian." :reset-url="route('kelompok.index')" />
+                            @else
+                                <x-empty-state icon="users" title="Belum ada data kelompok perikanan" message="Data akan tampil di sini setelah ditambahkan." action-url="{{ route('kelompok.create') }}" action-label="Tambah Kelompok" />
+                            @endif
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>

@@ -22,7 +22,7 @@
         <div class="px-7 py-5 border-b border-slate-100 bg-slate-50/70">
             <span class="text-sm font-bold text-slate-700">Total {{ $users->total() }} pengguna terdaftar</span>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto custom-scrollbar">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-100/90 border-b border-slate-200 text-xs sm:text-sm font-black text-slate-600 uppercase tracking-wider">
@@ -77,11 +77,15 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="5" class="py-14 text-center text-slate-500 text-base font-bold">
-                                Belum ada user petugas.
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="5" class="py-14">
+                            @if(collect(request()->except('page'))->filter()->isNotEmpty())
+                                <x-empty-state icon="search" title="Tidak ada hasil yang cocok" message="Coba ubah kata kunci atau bersihkan filter pencarian." />
+                            @else
+                                <x-empty-state icon="users" title="Belum ada pengguna petugas" message="Data akan tampil di sini setelah ditambahkan." action-url="{{ route('user.create') }}" action-label="Tambah User" />
+                            @endif
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>

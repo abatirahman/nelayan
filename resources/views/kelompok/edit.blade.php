@@ -2,6 +2,10 @@
 
 @section('title', 'Edit Data Kelompok')
 
+@section('breadcrumbs')
+<x-breadcrumb :items="[['label' => 'Kelompok Perikanan', 'url' => route('kelompok.index')], ['label' => 'Edit Kelompok']]" />
+@endsection
+
 @section('content')
 <div class="max-w-4xl mx-auto space-y-8">
 

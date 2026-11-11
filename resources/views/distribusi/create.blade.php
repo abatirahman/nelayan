@@ -2,6 +2,10 @@
 
 @section('title', 'Catat Distribusi Bantuan')
 
+@section('breadcrumbs')
+<x-breadcrumb :items="[['label' => 'Distribusi Bantuan', 'url' => route('distribusi.index')], ['label' => 'Catat Distribusi']]" />
+@endsection
+
 @section('content')
 <div class="max-w-4xl mx-auto space-y-8">
 

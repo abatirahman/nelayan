@@ -75,7 +75,7 @@
                 <span class="text-sm font-bold text-slate-600">Total {{ $desas->total() }} desa terdaftar</span>
             @endif
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto custom-scrollbar">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-100/90 border-b border-slate-200 text-xs sm:text-sm font-black text-slate-600 uppercase tracking-wider">
@@ -123,26 +123,17 @@
                             @endif
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="{{ Auth::user()->isAdmin() ? 5 : 4 }}" class="py-16 text-center">
-                                <div class="max-w-md mx-auto space-y-3">
-                                    <div class="w-16 h-16 mx-auto rounded-3xl bg-slate-100 text-slate-400 flex items-center justify-center border border-slate-200 shadow-inner">
-                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                    </div>
-                                    <p class="text-lg font-black text-slate-800">
-                                        Tidak ada data yang sesuai dengan pencarian.
-                                    </p>
-                                    <p class="text-sm text-slate-500 font-medium">
-                                        {{ request()->filled('search') ? 'Coba gunakan kata kunci lain atau bersihkan filter pencarian.' : 'Belum ada data desa yang tersimpan di sistem.' }}
-                                    </p>
-                                    @if(request()->filled('search'))
-                                        <a href="{{ route('desa.index') }}" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition-colors">
-                                            Bersihkan Pencarian
-                                        </a>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="{{ Auth::user()->isAdmin() ? 5 : 4 }}" class="py-14">
+                            @if(collect(request()->except('page'))->filter()->isNotEmpty())
+                                <x-empty-state icon="search" title="Tidak ada hasil yang cocok" message="Coba ubah kata kunci atau bersihkan filter pencarian." :reset-url="route('desa.index')" />
+                            @elseif(Auth::user()->isAdmin())
+                                <x-empty-state icon="inbox" title="Belum ada data desa" message="Mulai dengan menambahkan data pertama." action-label="Tambah Desa" action-onclick="document.getElementById('modal-tambah-desa').classList.remove('hidden')" />
+                            @else
+                                <x-empty-state icon="inbox" title="Belum ada data desa" message="Data belum tersedia di sistem." />
+                            @endif
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>

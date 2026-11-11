@@ -355,6 +355,12 @@
             </div>
         </header>
 
+        @hasSection('breadcrumbs')
+            <div class="px-6 md:px-10 py-3 bg-white/70 border-b border-slate-200/70 backdrop-blur">
+                @yield('breadcrumbs')
+            </div>
+        @endif
+
         <!-- Main Body Container -->
         <div class="p-6 md:p-10 flex-1 space-y-8">
             <!-- Alert Success Toast -->
@@ -646,6 +652,40 @@
     document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('select[data-searchable]').forEach(sel => {
             new SearchableSelect(sel);
+        });
+
+        // Proteksi Double-Submission: nonaktifkan tombol submit + tampilkan spinner setelah submit pertama
+        document.addEventListener('submit', function(e) {
+            const form = e.target;
+            if (!(form instanceof HTMLFormElement) || e.defaultPrevented) return;
+            if ((form.getAttribute('method') || 'get').toLowerCase() === 'get') return;
+            if (form.classList.contains('form-delete') || form.hasAttribute('data-confirm-delete')) return;
+            if (form.dataset.submitting === 'true') { e.preventDefault(); return; }
+            form.dataset.submitting = 'true';
+
+            const btn = e.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+            setTimeout(function() {
+                form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function(b) {
+                    b.disabled = true;
+                    b.classList.add('opacity-70', 'cursor-not-allowed');
+                });
+                if (btn && btn.tagName === 'BUTTON') {
+                    btn.insertAdjacentHTML('afterbegin', '<svg class="submit-spinner animate-spin w-5 h-5 mr-2 inline-block" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>');
+                }
+            }, 0);
+        });
+
+        // Reset state bila halaman dipulihkan dari cache (tombol Back)
+        window.addEventListener('pageshow', function(e) {
+            if (!e.persisted) return;
+            document.querySelectorAll('form[data-submitting]').forEach(function(f) {
+                delete f.dataset.submitting;
+                f.querySelectorAll('.submit-spinner').forEach(function(s) { s.remove(); });
+                f.querySelectorAll('button[disabled], input[disabled]').forEach(function(b) {
+                    b.disabled = false;
+                    b.classList.remove('opacity-70', 'cursor-not-allowed');
+                });
+            });
         });
 
         // Global Delete Confirmation via SweetAlert2

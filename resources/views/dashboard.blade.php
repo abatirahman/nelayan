@@ -203,7 +203,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                 </a>
             </div>
-            <div class="overflow-x-auto flex-1">
+            <div class="overflow-x-auto custom-scrollbar flex-1">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-100/70 border-b border-slate-200/70 text-xs sm:text-sm font-black text-slate-500 uppercase tracking-wider">
@@ -249,10 +249,8 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="3" class="py-12 text-center text-slate-400 text-base sm:text-lg font-semibold">Belum ada data kelompok perikanan.</td>
-                            </tr>
-                        @endforelse
+<tr><td colspan="3" class="py-10"><x-empty-state icon="users" title="Belum ada data kelompok perikanan" action-url="{{ route('kelompok.create') }}" action-label="Tambah Kelompok" /></td></tr>
+@endforelse
                     </tbody>
                 </table>
             </div>
@@ -270,7 +268,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                 </a>
             </div>
-            <div class="overflow-x-auto flex-1">
+            <div class="overflow-x-auto custom-scrollbar flex-1">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-100/70 border-b border-slate-200/70 text-xs sm:text-sm font-black text-slate-500 uppercase tracking-wider">
@@ -301,10 +299,8 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="4" class="py-12 text-center text-slate-400 text-base sm:text-lg font-semibold">Belum ada data distribusi bantuan.</td>
-                            </tr>
-                        @endforelse
+<tr><td colspan="4" class="py-10"><x-empty-state icon="clipboard" title="Belum ada data distribusi bantuan" action-url="{{ route('distribusi.create') }}" action-label="Catat Distribusi" /></td></tr>
+@endforelse
                     </tbody>
                 </table>
             </div>

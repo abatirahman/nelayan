@@ -2,6 +2,10 @@
 
 @section('title', 'Tambah User Petugas')
 
+@section('breadcrumbs')
+<x-breadcrumb :items="[['label' => 'Kelola Pengguna', 'url' => route('user.index')], ['label' => 'Tambah User']]" />
+@endsection
+
 @section('content')
 <div class="max-w-2xl mx-auto space-y-8">
 

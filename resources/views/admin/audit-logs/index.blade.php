@@ -14,7 +14,7 @@
         <div class="px-7 py-5 border-b border-slate-100 bg-slate-50/70">
             <span class="text-sm font-bold text-slate-700">Total {{ $logs->total() }} aktivitas tercatat</span>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto custom-scrollbar">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-100/90 border-b border-slate-200 text-xs sm:text-sm font-black text-slate-600 uppercase tracking-wider">
@@ -69,9 +69,15 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="4" class="py-12 text-center font-bold text-slate-500">Belum ada aktivitas tercatat.</td>
-                        </tr>
+                    <tr>
+                        <td colspan="4" class="py-14">
+                            @if(collect(request()->except('page'))->filter()->isNotEmpty())
+                                <x-empty-state icon="search" title="Tidak ada hasil yang cocok" message="Coba ubah kata kunci atau bersihkan filter pencarian." />
+                            @else
+                                <x-empty-state icon="clipboard" title="Belum ada aktivitas tercatat" message="Data akan tampil di sini setelah ditambahkan."  />
+                            @endif
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>
