@@ -11,6 +11,11 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        // Super Admin memiliki dashboard sendiri yang terpisah.
+        if (auth()->user()?->isSuperAdmin()) {
+            return redirect()->route('super-admin.dashboard');
+        }
+
         $totalKelompok = Kelompok::count();
         $totalDesa = Desa::count();
         $totalDistribusi = Distribusi::count();

@@ -7,6 +7,7 @@ use App\Models\Distribusi;
 use App\Models\JenisBantuan;
 use App\Models\Kelompok;
 use App\Models\User;
+use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -17,26 +18,31 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Users
-        User::firstOrCreate(
-            ['username' => 'admin'],
-            [
-                'name' => 'Administrator',
-                'email' => 'admin@bengkalis.go.id',
-                'password' => Hash::make('admin123'),
-                'role' => 'admin',
-            ]
-        );
+        // Users (role tidak mass-assignable -> di-set eksplisit via forceFill)
+        $superPassword = env('SUPER_ADMIN_PASSWORD');
+        $generated = null;
+        if (! $superPassword) {
+            $superPassword = $generated = Str::random(16);
+        }
 
-        User::firstOrCreate(
-            ['username' => 'petugas'],
-            [
-                'name' => 'fahmi',
-                'email' => 'fahmi@bengkalis.go.id',
-                'password' => Hash::make('petugas123'),
-                'role' => 'petugas',
-            ]
-        );
+        $accounts = [
+            ['superadmin', 'Super Administrator', 'superadmin@bengkalis.go.id', $superPassword, 'super_admin'],
+            ['admin', 'Administrator', 'admin@bengkalis.go.id', 'admin123', 'admin'],
+            ['petugas', 'fahmi', 'fahmi@bengkalis.go.id', 'petugas123', 'petugas'],
+        ];
+
+        foreach ($accounts as [$username, $name, $email, $password, $role]) {
+            $user = User::firstOrNew(['username' => $username]);
+            if (! $user->exists) {
+                $user->forceFill([
+                    'name' => $name, 'email' => $email,
+                    'password' => Hash::make($password), 'role' => $role,
+                ])->save();
+                if ($role === 'super_admin' && $generated && $this->command) {
+                    $this->command->warn("Super Admin dibuat. username=superadmin password={$generated} (segera ganti/simpan!)");
+                }
+            }
+        }
 
         // Desa Data
         $desasData = [

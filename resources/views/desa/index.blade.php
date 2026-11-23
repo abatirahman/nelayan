@@ -34,7 +34,7 @@
                 @endif
             </form>
 
-            @if(Auth::user()->isAdmin())
+            @if(Auth::user()->hasAdminAccess())
             <button onclick="document.getElementById('modal-tambah-desa').classList.remove('hidden')" 
                     class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-600 to-ocean-800 hover:from-sky-700 hover:to-ocean-900 text-white font-extrabold text-sm shadow-md transition-all active:scale-[0.98] whitespace-nowrap">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
@@ -83,7 +83,7 @@
                         <th class="py-5 px-7">NAMA DESA</th>
                         <th class="py-5 px-7">KECAMATAN</th>
                         <th class="py-5 px-7">KABUPATEN</th>
-                        @if(Auth::user()->isAdmin())
+                        @if(Auth::user()->hasAdminAccess())
                         <th class="py-5 px-7 text-center">AKSI</th>
                         @endif
                     </tr>
@@ -103,7 +103,7 @@
                             <td class="py-6 px-7 font-bold text-slate-700 text-base sm:text-lg">
                                 {{ Str::title($desa->kabupaten) }}
                             </td>
-                            @if(Auth::user()->isAdmin())
+                            @if(Auth::user()->hasAdminAccess())
                             <td class="py-6 px-7 text-center">
                                 <div class="inline-flex items-center gap-2.5">
                                     <button onclick="editDesa({{ json_encode($desa) }})" class="px-4 py-2.5 rounded-xl border-2 border-slate-300 text-slate-800 hover:bg-slate-100 text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 transition-colors">
@@ -124,10 +124,10 @@
                         </tr>
                     @empty
                     <tr>
-                        <td colspan="{{ Auth::user()->isAdmin() ? 5 : 4 }}" class="py-14">
+                        <td colspan="{{ Auth::user()->hasAdminAccess() ? 5 : 4 }}" class="py-14">
                             @if(collect(request()->except('page'))->filter()->isNotEmpty())
                                 <x-empty-state icon="search" title="Tidak ada hasil yang cocok" message="Coba ubah kata kunci atau bersihkan filter pencarian." :reset-url="route('desa.index')" />
-                            @elseif(Auth::user()->isAdmin())
+                            @elseif(Auth::user()->hasAdminAccess())
                                 <x-empty-state icon="inbox" title="Belum ada data desa" message="Mulai dengan menambahkan data pertama." action-label="Tambah Desa" action-onclick="document.getElementById('modal-tambah-desa').classList.remove('hidden')" />
                             @else
                                 <x-empty-state icon="inbox" title="Belum ada data desa" message="Data belum tersedia di sistem." />
@@ -145,7 +145,7 @@
 
 </div>
 
-@if(Auth::user()->isAdmin())
+@if(Auth::user()->hasAdminAccess())
 <!-- Modal Tambah Desa -->
 <div id="modal-tambah-desa" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-8 w-full max-w-lg shadow-2xl space-y-6">

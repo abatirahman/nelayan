@@ -46,7 +46,11 @@
                                 {{ $u->username }}
                             </td>
                             <td class="py-6 px-7 text-center">
-                                @if($u->role == 'admin')
+                                @if($u->role == 'super_admin')
+                                    <span class="px-4 py-2 rounded-full text-xs sm:text-sm font-black bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-sm">
+                                        super admin
+                                    </span>
+                                @elseif($u->role == 'admin')
                                     <span class="px-4 py-2 rounded-full text-xs sm:text-sm font-black bg-slate-900 text-white shadow-sm">
                                         admin
                                     </span>
@@ -63,7 +67,7 @@
                                         <span>Edit</span>
                                     </a>
                                     <!-- Hapus hanya untuk akun petugas (sesuai USER FLOW & mockup) -->
-                                    @if($u->role === 'petugas' && $u->id !== Auth::id())
+                                    @if(Auth::user()->canDeleteUser($u))
                                         <form action="{{ route('user.destroy', $u->id) }}" method="POST" class="form-delete" data-confirm-title="Hapus Pengguna?" data-confirm-text="Apakah Anda yakin ingin menghapus akun {{ $u->name }}?">
                                             @csrf
                                             @method('DELETE')

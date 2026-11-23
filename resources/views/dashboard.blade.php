@@ -329,7 +329,7 @@
                 timeGreeting = 'Selamat Malam';
             }
             const name = "{{ Auth::user()->name ?? 'Administrator' }}";
-            const role = "{{ Auth::user()->role === 'admin' ? 'Administrator' : 'Petugas' }}";
+            const role = "{{ Auth::user()->roleLabel() }}";
             greetingEl.textContent = `${timeGreeting}, ${name} (${role})!`;
         }
 

@@ -7,6 +7,7 @@ use App\Http\Controllers\DesaController;
 use App\Http\Controllers\DistribusiController;
 use App\Http\Controllers\JenisBantuanController;
 use App\Http\Controllers\KelompokController;
+use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,7 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('distribusi', DistribusiController::class)->except(['show', 'destroy']);
 
     // Aksi sensitif: hanya admin
-    Route::middleware('role:admin')->group(function () {
+    Route::middleware('role:admin,super_admin')->group(function () {
         Route::resource('desa', DesaController::class)->only(['store', 'update', 'destroy']);
         Route::resource('jenis-bantuan', JenisBantuanController::class)->only(['store', 'update', 'destroy']);
         Route::resource('kelompok', KelompokController::class)->only(['destroy']);
@@ -42,5 +43,12 @@ Route::middleware('auth')->group(function () {
         Route::resource('user', UserController::class)->except(['show']);
 
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    });
+
+    // Khusus Super Admin: terpisah total dari UI/route admin & petugas
+    Route::middleware('role:super_admin')->prefix('super-admin')->name('super-admin.')->group(function () {
+        Route::get('/dashboard', [SuperAdminController::class, 'dashboard'])->name('dashboard');
+        Route::post('/backup', [SuperAdminController::class, 'runBackup'])->middleware('throttle:3,1')->name('backup');
+        Route::put('/backup-settings', [SuperAdminController::class, 'updateBackupSettings'])->name('backup-settings');
     });
 });

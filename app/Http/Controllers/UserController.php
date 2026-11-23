@@ -7,18 +7,27 @@ use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
     /**
-     * Defense-in-Depth: rute user sudah dilindungi middleware `role:admin`,
+     * Defense-in-Depth: rute user sudah dilindungi middleware `role:admin,super_admin`,
      * namun pengecekan ini sengaja dipertahankan agar controller tetap aman
      * bila suatu saat dipanggil dari rute yang lupa diberi middleware.
      */
     private function ensureAdmin(): void
     {
-        if (Auth::user()?->role !== 'admin') {
+        if (! Auth::user()?->hasAdminAccess()) {
             abort(403, 'Akses ditolak. Hanya Administrator yang dapat mengelola data user.');
+        }
+    }
+
+    /** Admin tidak boleh menyentuh akun super_admin (anti IDOR/privilege escalation). */
+    private function ensureCanManage(User $target): void
+    {
+        if (! Auth::user()->canManageUser($target)) {
+            abort(403, 'Akses ditolak: Anda tidak berwenang mengelola akun ini.');
         }
     }
 
@@ -26,7 +35,11 @@ class UserController extends Controller
     {
         $this->ensureAdmin();
 
-        $users = User::orderBy('id', 'asc')->paginate(10);
+        $users = User::query()
+            // Akun super_admin tidak terlihat oleh admin biasa.
+            ->when(! Auth::user()->isSuperAdmin(), fn ($q) => $q->where('role', '!=', User::ROLE_SUPER_ADMIN))
+            ->orderBy('id', 'asc')
+            ->paginate(10);
 
         return view('user.index', compact('users'));
     }
@@ -47,7 +60,7 @@ class UserController extends Controller
             'username' => 'required|string|max:100|unique:users,username',
             'email' => 'nullable|email|max:255|unique:users,email',
             'password' => 'required|string|min:4',
-            'role' => 'required|in:admin,petugas',
+            'role' => ['required', Rule::in(Auth::user()->assignableRoles())],
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
@@ -71,6 +84,7 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $this->ensureAdmin();
+        $this->ensureCanManage($user);
 
         return view('user.edit', compact('user'));
     }
@@ -78,13 +92,18 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $this->ensureAdmin();
+        $this->ensureCanManage($user);
+
+        if ($user->is(Auth::user()) && $request->input('role') !== $user->role) {
+            return back()->with('error', 'Anda tidak dapat mengubah role akun Anda sendiri.');
+        }
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'username' => 'required|string|max:100|unique:users,username,'.$user->id,
             'email' => 'nullable|email|max:255|unique:users,email,'.$user->id,
             'password' => 'nullable|string|min:4',
-            'role' => 'required|in:admin,petugas',
+            'role' => ['required', Rule::in(Auth::user()->assignableRoles())],
         ]);
 
         if (! empty($validated['password'])) {
@@ -113,13 +132,18 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         $this->ensureAdmin();
-
-        if ($user->role === 'admin') {
-            return back()->with('error', 'Akun Administrator tidak dapat dihapus.');
-        }
+        $this->ensureCanManage($user);
 
         if ($user->id === Auth::id()) {
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        if ($user->isSuperAdmin()) {
+            return back()->with('error', 'Akun Super Admin tidak dapat dihapus.');
+        }
+
+        if (! Auth::user()->canDeleteUser($user)) {
+            return back()->with('error', 'Akun Administrator hanya dapat dihapus oleh Super Admin.');
         }
 
         // Audit Trail: Buat snapshot sebelum entitas dihapus

@@ -53,6 +53,9 @@
                 <select name="role" id="role" required class="w-full px-5 py-4 rounded-2xl border-2 border-slate-200 focus:border-sky-600 text-base font-bold text-slate-900 transition-all">
                     <option value="petugas" {{ old('role', $user->role) == 'petugas' ? 'selected' : '' }}>Petugas Lapangan</option>
                     <option value="admin" {{ old('role', $user->role) == 'admin' ? 'selected' : '' }}>Administrator</option>
+                    @if(Auth::user()->isSuperAdmin())
+                    <option value="super_admin" {{ old('role', $user->role) == 'super_admin' ? 'selected' : '' }}>Super Admin</option>
+                    @endif
                 </select>
                 @error('role') <span class="text-xs text-rose-600 font-bold block mt-1">{{ $message }}</span> @enderror
             </div>
