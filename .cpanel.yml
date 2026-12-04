@@ -1,0 +1,8 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/wearebbi/nelayan_app
+    - export PUBLICPATH=/home/wearebbi/simnelayan.weare3b.biz.id
+    - /bin/cp -R $DEPLOYPATH/public/build $PUBLICPATH/ 2>/dev/null || true
+    - /usr/local/bin/php $DEPLOYPATH/artisan optimize:clear
+    - /usr/local/bin/php $DEPLOYPATH/artisan optimize
