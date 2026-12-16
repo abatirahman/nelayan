@@ -61,7 +61,7 @@ Sebagai bagian dari implementasi standar keamanan sistem informasi, aplikasi ini
 
 ## 🛠️ Teknologi yang Digunakan
 
-- **Backend:** PHP 8.x, Laravel Framework
+- **Backend:** PHP 13.x, Laravel Framework
 - **Database:** MySQL / MariaDB
 - **Frontend:** Blade Templating, Tailwind CSS, Vite, JavaScript
 - **Deployment:** Arenhost (Shared/Cloud Hosting)
